@@ -55,14 +55,21 @@ function exigirSesion() {
 }
 
 // Muestra "Hola, nombre / Cerrar sesión" o "Iniciar sesión" en la barra de navegación
+
 function pintarSesion() {
   const u = Sesion.usuario();
-  document.querySelectorAll('.solo-sesion').forEach(e => e.classList.toggle('d-none', !u));
+
+  document.querySelectorAll('.solo-sesion').forEach(e =>
+    e.classList.toggle('d-none', !u)
+  );
+
   document.querySelectorAll('.solo-admin').forEach(e =>
-  e.classList.toggle('d-none', !u || u.rol !== 'admin')
-);
+    e.classList.toggle('d-none', !u || u.rol !== 'administrador')
+  );
+
   const caja = $('nav-sesion');
   if (!caja) return;
+
   if (u) {
     caja.innerHTML = `<span class="navbar-text">Hola, ${esc(u.nombre)}</span>
       <button class="btn btn-outline-danger btn-sm" id="btn-salir">Cerrar sesión</button>`;
@@ -71,4 +78,3 @@ function pintarSesion() {
     caja.innerHTML = '<a class="btn btn-primary btn-sm" href="Login2.html">Iniciar sesión</a>';
   }
 }
-document.addEventListener('DOMContentLoaded', pintarSesion);
