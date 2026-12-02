@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -31,32 +32,34 @@
     <h2 class="mb-3 page-heading">Gestión de productos y servicios</h2>
     <div id="aviso" class="d-none"></div>
 
-    <div class="card shadow-sm mb-4"><div class="card-body">
-      <h5 id="p-titulo" class="card-title">Nuevo producto o servicio</h5>
-      <form id="form-producto">
-        <input type="hidden" id="p-id">
-        <div class="row g-3">
-          <div class="col-md-4"><label class="form-label" for="p-nombre">Nombre</label>
-            <input class="form-control" id="p-nombre" required></div>
-          <div class="col-md-2"><label class="form-label" for="p-tipo">Tipo</label>
-            <select class="form-select" id="p-tipo"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></div>
-          <div class="col-md-3"><label class="form-label" for="p-precio">Precio</label>
-            <input class="form-control" id="p-precio" type="number" min="0" step="any" required></div>
-          <div class="col-md-3"><label class="form-label" for="p-stock">Stock</label>
-            <input class="form-control" id="p-stock" type="number" min="0" step="1" value="0"></div>
-          <div class="col-12"><label class="form-label" for="p-desc">Descripción</label>
-            <textarea class="form-control" id="p-desc" rows="2"></textarea></div>
-        </div>
-        <div class="mt-3">
-          <button class="btn btn-primary" type="submit">Guardar</button>
-          <button class="btn btn-secondary" type="button" id="p-cancelar">Cancelar</button>
-        </div>
-      </form>
-    </div></div>
+    <div id="form-admin" class="card shadow-sm mb-4 d-none">
+      <div class="card-body">
+        <h5 id="p-titulo" class="card-title">Nuevo producto o servicio</h5>
+        <form id="form-producto">
+          <input type="hidden" id="p-id">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="p-nombre">Nombre</label>
+              <input class="form-control" id="p-nombre" required></div>
+            <div class="col-md-2"><label class="form-label" for="p-tipo">Tipo</label>
+              <select class="form-select" id="p-tipo"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></div>
+            <div class="col-md-3"><label class="form-label" for="p-precio">Precio</label>
+              <input class="form-control" id="p-precio" type="number" min="0" step="any" required></div>
+            <div class="col-md-3"><label class="form-label" for="p-stock">Stock</label>
+              <input class="form-control" id="p-stock" type="number" min="0" step="1" value="0"></div>
+            <div class="col-12"><label class="form-label" for="p-desc">Descripción</label>
+              <textarea class="form-control" id="p-desc" rows="2"></textarea></div>
+          </div>
+          <div class="mt-3">
+            <button class="btn btn-primary" type="submit">Guardar</button>
+            <button class="btn btn-secondary" type="button" id="p-cancelar">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <div class="table-responsive">
       <table class="table table-striped align-middle">
-        <thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Precio</th><th>Stock</th><th></th></tr></thead>
+        <thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Precio</th><th>Stock</th><th id="th-acciones" class="d-none">Acciones</th></tr></thead>
         <tbody id="tabla"></tbody>
       </table>
     </div>
@@ -64,41 +67,71 @@
 
   <script src="js/api.js"></script>
   <script>
-    if (exigirSesion()) cargar();
+    if (exigirSesion()) {
+      const usuario = Sesion.usuario();
+      const esAdmin = usuario && usuario.rol === 'admin';
+
+      if (esAdmin) {
+        $('form-admin').classList.remove('d-none');
+        $('th-acciones').classList.remove('d-none');
+      }
+
+      cargar();
+    }
 
     async function cargar() {
       try {
         const lista = await api('/productos');
+        const usuario = Sesion.usuario();
+        const esAdmin = usuario && usuario.rol === 'admin';
+
         $('tabla').innerHTML = lista.map(p => `
-          <tr><td><small class="text-muted">${p.id.slice(-6)}</small></td>
-          <td><strong>${esc(p.nombre)}</strong><br><small class="text-muted">${esc(p.descripcion)}</small></td>
-          <td><span class="badge ${p.tipo === 'servicio' ? 'text-bg-info' : 'text-bg-secondary'}">${esc(p.tipo)}</span></td>
-          <td>${dinero(p.precio)}</td><td>${p.stock}</td>
-          <td class="text-end">
-            <button class="btn btn-sm btn-outline-primary" onclick="editar('${p.id}')">Editar</button>
-            <button class="btn btn-sm btn-outline-danger" onclick="borrar('${p.id}')">Eliminar</button>
-          </td></tr>`).join('');
+          <tr>
+            <td><small class="text-muted">${p.id.slice(-6)}</small></td>
+            <td><strong>${esc(p.nombre)}</strong><br><small class="text-muted">${esc(p.descripcion)}</small></td>
+            <td><span class="badge ${p.tipo === 'servicio' ? 'text-bg-info' : 'text-bg-secondary'}">${esc(p.tipo)}</span></td>
+            <td>${dinero(p.precio)}</td>
+            <td>${p.stock}</td>
+            ${esAdmin ? `<td class="text-end">
+              <button class="btn btn-sm btn-outline-primary" onclick="editar('${p.id}')">Editar</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="borrar('${p.id}')">Eliminar</button>
+            </td>` : ''}
+          </tr>`).join('');
       } catch (e) { aviso(e.message, 'danger'); }
     }
 
     $('form-producto').addEventListener('submit', async e => {
       e.preventDefault();
+      const usuario = Sesion.usuario();
+      if (!usuario || usuario.rol !== 'admin') return;
+
       const id = $('p-id').value;
-      const datos = { nombre: $('p-nombre').value, descripcion: $('p-desc').value, tipo: $('p-tipo').value,
-                      precio: $('p-precio').value, stock: $('p-stock').value || 0 };
+      const datos = {
+        nombre: $('p-nombre').value,
+        descripcion: $('p-desc').value,
+        tipo: $('p-tipo').value,
+        precio: $('p-precio').value,
+        stock: $('p-stock').value || 0
+      };
+
       try {
         if (id) await api('/productos/' + id, 'PUT', datos);
         else await api('/productos', 'POST', datos);
         aviso(id ? 'Producto actualizado' : 'Producto creado');
-        limpiar(); cargar();
+        limpiar();
+        cargar();
       } catch (err) { aviso(err.message, 'danger'); }
     });
 
     async function editar(id) {
       try {
         const p = await api('/productos/' + id);
-        $('p-id').value = p.id; $('p-nombre').value = p.nombre; $('p-desc').value = p.descripcion;
-        $('p-tipo').value = p.tipo; $('p-precio').value = p.precio; $('p-stock').value = p.stock;
+        $('p-id').value = p.id;
+        $('p-nombre').value = p.nombre;
+        $('p-desc').value = p.descripcion;
+        $('p-tipo').value = p.tipo;
+        $('p-precio').value = p.precio;
+        $('p-stock').value = p.stock;
         $('p-titulo').textContent = 'Editar producto #' + p.id;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) { aviso(err.message, 'danger'); }
@@ -106,14 +139,19 @@
 
     async function borrar(id) {
       if (!confirm('¿Eliminar este producto?')) return;
-      try { await api('/productos/' + id, 'DELETE'); aviso('Producto eliminado'); cargar(); }
-      catch (err) { aviso(err.message, 'danger'); }
+      try {
+        await api('/productos/' + id, 'DELETE');
+        aviso('Producto eliminado');
+        cargar();
+      } catch (err) { aviso(err.message, 'danger'); }
     }
 
     function limpiar() {
-      $('form-producto').reset(); $('p-id').value = '';
+      $('form-producto').reset();
+      $('p-id').value = '';
       $('p-titulo').textContent = 'Nuevo producto o servicio';
     }
+
     $('p-cancelar').addEventListener('click', limpiar);
   </script>
 </body>
