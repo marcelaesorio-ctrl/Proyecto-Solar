@@ -78,3 +78,4 @@ function pintarSesion() {
     caja.innerHTML = '<a class="btn btn-primary btn-sm" href="Login2.html">Iniciar sesión</a>';
   }
 }
+document.addEventListener('DOMContentLoaded', pintarSesion);
