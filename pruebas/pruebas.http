@@ -1,0 +1,60 @@
+### Extensión "REST Client" de VS Code: clic en "Send Request" sobre cada petición.
+### Ejecuta primero el login y copia el token en la variable @token.
+
+@baseUrl = http://localhost:3000/api
+@token = PEGA_AQUI_EL_TOKEN
+
+### 1. Crear usuario
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nombre": "Wilimar", "email": "wilimar@mail.com", "password": "123456" }
+
+### 2. Iniciar sesión (copia el "token" de la respuesta)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "wilimar@mail.com", "password": "123456" }
+
+### 3. Consultar usuarios
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+
+### 4. Consultar un usuario (reemplaza ID_USUARIO)
+GET {{baseUrl}}/usuarios/ID_USUARIO
+Authorization: Bearer {{token}}
+
+### 5. Actualizar usuario
+PUT {{baseUrl}}/usuarios/ID_USUARIO
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Wilimar Actualizado" }
+
+### 6. Eliminar usuario
+DELETE {{baseUrl}}/usuarios/ID_USUARIO
+Authorization: Bearer {{token}}
+
+### 7. Crear producto
+POST {{baseUrl}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Cargador solar portátil", "descripcion": "Cargador de 20 W", "tipo": "producto", "precio": 80000, "stock": 10 }
+
+### 8. Consultar productos (público)
+GET {{baseUrl}}/productos
+
+### 9. Consultar un producto (reemplaza ID_PRODUCTO)
+GET {{baseUrl}}/productos/ID_PRODUCTO
+
+### 10. Actualizar producto
+PUT {{baseUrl}}/productos/ID_PRODUCTO
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "precio": 95000, "stock": 8 }
+
+### 11. Eliminar producto
+DELETE {{baseUrl}}/productos/ID_PRODUCTO
+Authorization: Bearer {{token}}
