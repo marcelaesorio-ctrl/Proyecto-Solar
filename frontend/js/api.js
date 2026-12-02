@@ -58,6 +58,9 @@ function exigirSesion() {
 function pintarSesion() {
   const u = Sesion.usuario();
   document.querySelectorAll('.solo-sesion').forEach(e => e.classList.toggle('d-none', !u));
+  document.querySelectorAll('.solo-admin').forEach(e =>
+  e.classList.toggle('d-none', !u || u.rol !== 'admin')
+);
   const caja = $('nav-sesion');
   if (!caja) return;
   if (u) {
