@@ -69,7 +69,7 @@
   <script>
     if (exigirSesion()) {
       const usuario = Sesion.usuario();
-      const esAdmin = usuario && usuario.rol === 'admin';
+      const esAdmin = usuario && usuario.rol === 'administrador';
 
       if (esAdmin) {
         $('form-admin').classList.remove('d-none');
@@ -83,7 +83,7 @@
       try {
         const lista = await api('/productos');
         const usuario = Sesion.usuario();
-        const esAdmin = usuario && usuario.rol === 'admin';
+        const esAdmin = usuario && usuario.rol === 'administrador';
 
         $('tabla').innerHTML = lista.map(p => `
           <tr>
@@ -103,7 +103,7 @@
     $('form-producto').addEventListener('submit', async e => {
       e.preventDefault();
       const usuario = Sesion.usuario();
-      if (!usuario || usuario.rol !== 'admin') return;
+      if (!usuario || usuario.rol !== 'administrador') return;
 
       const id = $('p-id').value;
       const datos = {
