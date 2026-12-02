@@ -1,6 +1,6 @@
 // Si la página se abre desde el servidor (localhost:3000) usa ruta relativa;
 // si se abre con Live Server o doble clic, apunta al servidor Node.
-const API = (location.protocol.startsWith('http') && location.port === '3000')
+const API = 'https://proyecto-solar-api.onrender.com/api';
   ? '/api' : 'http://localhost:3000/api';
 
 const $ = id => document.getElementById(id);
