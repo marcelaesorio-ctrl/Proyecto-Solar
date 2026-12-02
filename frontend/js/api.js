@@ -1,7 +1,7 @@
 const API = 'https://proyecto-solar-api.onrender.com/api';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g,
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dinero = n => '$' + Number(n).toLocaleString('es-CO');
 
